@@ -17,8 +17,7 @@ namespace KE
 
 	Duration GlobalClock::QueryGlobalTime()
 	{
-		i64 time = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - launchTime_).count();
-		return Duration(time);
+		return Duration(std::chrono::steady_clock::now() - launchTime_);
 	}
 
 	std::chrono::steady_clock::time_point GlobalClock::launchTime_ = std::chrono::steady_clock::now();
