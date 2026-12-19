@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine/Entity/Entity.h"
+#include "Engine/Entity/EntityStore.h"
 #include "GpuInterface/Types/PipelineGraphics.h"
 #include "GpuInterface/Types/Texture.h"
 
@@ -31,7 +31,7 @@ class RenderContext
 
     // does not account well for meshes that have a mix of rendering types (opaque, transparent, alpha test, etc...)
     // TODO: Find a solution for this. For now this is fine
-    std::vector<std::pair<KE::Entity::Entity*, KE::R::StaticMeshComponent*>>
+    std::vector<std::pair<KE::Entity::EntityStoreBase*, KE::R::StaticMeshComponent*>>
         staticOpaqueRenderables;
 
 

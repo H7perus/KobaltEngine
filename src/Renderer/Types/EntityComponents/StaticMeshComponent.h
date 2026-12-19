@@ -6,10 +6,13 @@
 
 #include "RendererDLL.h"
 
+#include "Engine/Entity/StateAnnotations.h"
+
 
 namespace KE::R
 {
-    class RENDERER_DLL_API StaticMeshComponent : public IEntityComponent
+    
+    class [[=KE::Entity::NotState{}]] RENDERER_DLL_API StaticMeshComponent : public IEntityComponent
     {
         KE_ENTITYCOMPONENT(StaticMeshComponent);
         

@@ -27,28 +27,28 @@ KE::R::Renderer::Renderer()
 {
 }
 
-void KE::R::Renderer::RegisterComponent(Entity::Entity& entity, KE::R::StaticMeshComponent& comp)
+void KE::R::Renderer::AddEntity(Entity::EntityStoreBase& store, KE::R::StaticMeshComponent& comp)
 {
     auto& renderContext = R::RenderContext::GetInstance();
 
-        
-        R::RenderContext::GetInstance().meshes_.try_emplace("test", comp.mesh);
-        // TODO: Add mesh to render context
-        if(renderContext.meshes_.count(comp.meshPath))
-        {
-            comp.mesh = renderContext.meshes_.at(comp.meshPath);
-        }
-        else 
-        {
-            RenderMesh renderMeshLoaded = LoadGLTFAsRenderMesh(comp.meshPath).value();
 
-            comp.mesh = renderContext.AddMesh(renderMeshLoaded, comp.meshPath);
-        }
+    R::RenderContext::GetInstance().meshes_.try_emplace("test", comp.mesh);
+    // TODO: Add mesh to render context
+    if (renderContext.meshes_.count(comp.meshPath))
+    {
+        comp.mesh = renderContext.meshes_.at(comp.meshPath);
+    }
+    else
+    {
+        RenderMesh renderMeshLoaded = LoadGLTFAsRenderMesh(comp.meshPath).value();
 
-        comp.gpuTransformIndex = renderContext.transforms.size();
-        renderContext.transforms.push_back(glm::mat3x4());
+        comp.mesh = renderContext.AddMesh(renderMeshLoaded, comp.meshPath);
+    }
 
-        renderContext.staticOpaqueRenderables.push_back(std::pair(&entity, &comp));
+    comp.gpuTransformIndex = renderContext.transforms.size();
+    renderContext.transforms.push_back(glm::mat3x4());
+
+    renderContext.staticOpaqueRenderables.push_back(std::pair(&store, &comp));
 }
 
 // void KE::R::Renderer::UnregisterComponent(std::shared_ptr<Entity> entity, std::shared_ptr<IEntityComponent> component)

@@ -5,42 +5,49 @@
 
 #include "SDL3/SDL.h"
 #include <SDL3/SDL_vulkan.h>
+#include "Time/Duration.h"
 #include "vulkan/vulkan.hpp"
 
 #include "Renderer/Renderer.h"
 #include "Engine/Entity/EntityWorld.h"
+#include "Engine/Entity/Systems/TestMotionSystem.h"
 
 #include "ClientDLL.h"
 
 namespace KE
 {
-	class CLIENT_DLL_API Client
-	{
-	public:
+class CLIENT_DLL_API Client
+{
+  public:
+    Client() {};
 
-		Client() {};
+    int Initialise();
 
-		int Initialise();
+    void Frame();
 
-		void Render();
+    void Tick();
 
-		void Main();
+    void Main();
 
-		EntityWorld entityWorld;
+    EntityWorld entityWorld;
 
-		SDL_Window* window = nullptr;
+    SDL_Window* window = nullptr;
+
+    KE::R::Renderer renderer;
+    KE::Duration lastTickTime;
+    KE::Entity::TestMotionSystem testSys;
+
+    IGpuInterface*    GpuInterface = new KE::VkGpuInterface();
+    vk::CommandPool   commandPool;
+    vk::CommandBuffer commandBuffer;
+    // Frames run on the main thread, so while we have three paths, only the "external threads need mentioning
+    //
+    // This is where client prediction runs. Moving it to a thread drastically boosts frametime consistency.
+    // std::thread Prediction;
+    // This is where world state calculations run. It runs async to frames and prediction, like in Valve's CS2,
+    // except there all calculations (world state and pred) run on the main thread. std::thread WorldState;
+};
 
 
-		KE::R::Renderer renderer; 
 
-		IGpuInterface* GpuInterface = new KE::VkGpuInterface();
-		vk::CommandPool commandPool;
-		vk::CommandBuffer commandBuffer;
-		//Frames run on the main thread, so while we have three paths, only the "external threads need mentioning
-		// 
-		//This is where client prediction runs. Moving it to a thread drastically boosts frametime consistency.
-		//std::thread Prediction;
-		//This is where world state calculations run. It runs async to frames and prediction, like in Valve's CS2, except there all calculations (world state and pred) run on the main thread.
-		//std::thread WorldState;
-	};
-}
+} // namespace KE

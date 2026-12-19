@@ -2,10 +2,13 @@
 
 
 #include "glm/ext/matrix_transform.hpp"
+#include "glm/gtc/quaternion.hpp"
 #define GLM_ENABLE_EXPERIMENTAL
 #include "glm/glm.hpp"
 #include "glm/gtx/quaternion.hpp"
 #include "BasicTypeAliases.h"
+
+#include "Base/Util/Interpolator.h"
 
 namespace KE
 {
@@ -40,3 +43,29 @@ namespace KE
 
     };
 }
+
+template <>
+class LinearInterp<KE::Transform>
+{
+    public:
+    static void Interpolate(KE::Transform& out, const KE::Transform& a, const KE::Transform& b, const float t)
+    {
+        lerp(out.position_, a.position_, b.position_, t);
+
+        const glm::mat3& ma = a.localTransform_;
+        const glm::mat3& mb = b.localTransform_;
+
+        const glm::vec3 scaleA(glm::length(ma[0]), glm::length(ma[1]), glm::length(ma[2]));
+        const glm::vec3 scaleB(glm::length(mb[0]), glm::length(mb[1]), glm::length(mb[2]));
+        const glm::quat rotA = glm::quat_cast(glm::mat3(ma[0] / scaleA.x, ma[1] / scaleA.y, ma[2] / scaleA.z));
+        const glm::quat rotB = glm::quat_cast(glm::mat3(mb[0] / scaleB.x, mb[1] / scaleB.y, mb[2] / scaleB.z));
+        out.localTransform_ = glm::mat3_cast(glm::slerp(rotA, rotB, t));
+
+        glm::vec3 outScale;
+        lerp(outScale, scaleA, scaleB, t);
+
+        out.localTransform_[0] *= outScale[0];
+        out.localTransform_[1] *= outScale[1];
+        out.localTransform_[2] *= outScale[2];
+    }
+};

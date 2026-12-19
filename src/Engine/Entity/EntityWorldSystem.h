@@ -9,6 +9,21 @@
 
 namespace KE
 {
+
+  enum class FrameSchedule : u8
+  {
+    Custom,
+    PreDraw,
+    PostDraw
+  };
+
+  enum class TickSchedule : u8
+  {
+    Custom,
+    PrePhysics,
+    PostPhysics
+  };
+
 class EntityWorldSystem : public IReflectedType
 {
 

@@ -18,14 +18,19 @@ KE::Entity::Entity& KE::EntityWorld::AddEntity(u64 entityTypeID)
     return AddEntityWithID(entityTypeID, incrementingID_++);
 }
 
+/// TODO: I think this should probably return the store. 
+/// Good chance that whoever wants to use this wants to get presented state too.
 KE::Entity::Entity& KE::EntityWorld::AddEntityWithID(u64 entityTypeID, u64 entityID) 
 {
-    std::unique_ptr<KE::Entity::Entity> entity = entityFactory.Create(entityTypeID);
+    std::unique_ptr<Entity::EntityStoreBase> store = entityFactory.Create(entityTypeID);
 
-    entity->entityID_ = entityID;
-    entities.push_back(std::move(entity));
+    store->GetEntity().entityID_ = entityID;
 
-    return *entities.back();
+    entities.push_back(std::move(store));
+
+    entityFactory.AddToSystems(*(entities.back()), customSystems.data());
+
+    return entities.back()->GetEntity();
 }
 
 

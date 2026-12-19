@@ -13,7 +13,7 @@ consteval auto members_of_namespace()
     return std::define_static_array(members_of(NS, std::meta::access_context::unchecked()));
 }
 
-template <std::meta::info NS>
+template <std::meta::info NS, class... Custom>
 void RegisterEntitiesIn(EntityFactory& factory)
 {
     template for (constexpr auto m : members_of_namespace<NS>())
@@ -21,9 +21,9 @@ void RegisterEntitiesIn(EntityFactory& factory)
         if constexpr (is_type(m) && !is_type_alias(m) && is_class_type(m) && is_complete_type(m))
         {
             using T = [:m:];
-            if constexpr (std::derived_from<T, Entity::Entity> && !std::same_as<T, Entity::Entity> && !std::is_abstract_v<T>)
+            if constexpr (std::derived_from<T, Entity::Entity> && !std::same_as<T, Entity::Entity>)
             {
-                factory.Register<T>();
+                factory.Register<T, Custom...>();
             }
         }
     }

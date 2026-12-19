@@ -31,11 +31,11 @@ void KE::R::UpdateBuffers::Execute(vk::CommandBuffer cmd)
 
     float time = float(GlobalClock::QueryGlobalTime());
 
-    view.origin.x = sin(time);
-    view.origin.y = -cos(time);
+    view.origin.x = 0; //sin(time);
+    view.origin.y = -1; //-cos(time);
     view.origin *= 6;
 
-    view.SetAnglesEuler(ToDeg(time) + 90, 0);
+    //view.SetAnglesEuler(ToDeg(time) + 90, 0);
 
     glm::mat4 identity =
         view.GetProjectionRotationMatrix(0.01);
@@ -46,7 +46,7 @@ void KE::R::UpdateBuffers::Execute(vk::CommandBuffer cmd)
     {
         int transformIndex = target.second->gpuTransformIndex;
 
-        renderContext.transforms[transformIndex] = target.first->GetRelativeTransform(view);
+        renderContext.transforms[transformIndex] = target.first->GetPresented().transform_.GetRelativeTransform(view.origin);
     }
 
     //auto specTransform = glm::mat4x3(glm::mat3(1));

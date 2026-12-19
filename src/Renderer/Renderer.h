@@ -1,4 +1,5 @@
 #pragma once
+#include "Engine/Entity/EntityStore.h"
 #define VULKAN_HPP_DISPATCH_LOADER_DYNAMIC 1
 #include "GpuInterface/Types/TaskGraph.h"
 #include "GpuInterface/Types/Texture.h"
@@ -11,7 +12,9 @@
 
 namespace KE::R
 {
-class RENDERER_DLL_API Renderer : public IRenderer
+class RENDERER_DLL_API 
+[[=FrameSchedule::Custom]]  
+Renderer : public IRenderer
 {
     KE_REFLECT(Renderer)
     VK::TaskGraph taskGraph_;
@@ -27,7 +30,7 @@ class RENDERER_DLL_API Renderer : public IRenderer
     Renderer& operator=(Renderer&&)      = default;
 
 
-    void RegisterComponent(Entity::Entity& entity, StaticMeshComponent& comp);
+    void AddEntity(Entity::EntityStoreBase& entity, StaticMeshComponent& comp);
 
     //virtual void UnregisterComponent(Entity::Entity& entity, StaticMeshComponent& comp);
 

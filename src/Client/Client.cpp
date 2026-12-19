@@ -23,9 +23,14 @@
 #include "Time/Clocks.h"
 
 #include "Client/Entities/EntityRegistration.h"
+#include "Base/Util/Interpolator.h"
 
+#include <print>
 
 VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE;
+
+KE::LoopRateLimiter fps_limiter = KE::LoopRateLimiter(90.f);
+KE::Entity::TestDecorationEntity* testEnt2;
 
 
 namespace KE
@@ -52,29 +57,46 @@ int Client::Initialise()
     }
     
     renderer.Init(window);
-    RegisterClientEntities(entityWorld.entityFactory);
+    SetupClientWorld(entityWorld, renderer, testSys);
     return 0;
 }
-void Client::Render()
+void Client::Frame()
 {
+    std::cout << f32(KE::GlobalClock::QueryGlobalTime()) << std::endl;
+    fps_limiter.Sleep();
+
+    auto time = KE::GlobalClock::QueryGlobalTime();
+
+    if(lastTickTime.nanos == 0)
+        lastTickTime = time - 100ms;
+
+    
+
+    while(time - lastTickTime  >= 100ms)
+    {
+        auto tickTime = lastTickTime + 100ms;
+        testSys.Execute(tickTime);
+        entityWorld.Capture(tickTime);
+        lastTickTime = tickTime;
+    }
+
+    entityWorld.Present(time - 100ms);
+    renderer.Draw();
 }
+
+void Client::Tick() {}
 
 void Client::Main()
 {
-    LoopRateLimiter fps_limiter(100.f);
+    
     bool            isRunning = true;
 
     VK::TaskGraph taskGraph;
 
-    auto testEnt2 = entityWorld.AddEntity<Entity::TestDecorationEntity>();
-
-    renderer.RegisterComponent(testEnt2, testEnt2.mesh);
+    entityWorld.AddEntity<Entity::TestDecorationEntity>();
 
     while (isRunning)
     {
-        fps_limiter.Sleep();
-        Frame::RunClientFrame();
-
         SDL_Event event;
         while (SDL_PollEvent(&event))
         {
@@ -83,10 +105,7 @@ void Client::Main()
                 isRunning = false;
             }
         }
-
-        testEnt2.transform_.position_ = glm::vec3(0, 0, sin(float(GlobalClock::QueryGlobalTime())));
-
-        renderer.Draw();
+        Frame();
     }
 }
 } // namespace KE

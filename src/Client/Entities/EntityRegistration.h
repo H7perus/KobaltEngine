@@ -2,12 +2,13 @@
 
 #include "Generated/ClientEntityHeaders.h"
 #include "Engine/Entity/EntityScan.h"
+#include "Engine/Entity/EntityWorld.h"
 
 namespace KE
 {
-class EntityFactory;
-inline void RegisterClientEntities(EntityFactory& factory)
+template <class... Custom> void SetupClientWorld(EntityWorld& world, Custom&... custom)
 {
-    RegisterEntitiesIn<^^KE::Entity>(factory);
-};
+    world.customSystems = {&custom...};
+    RegisterEntitiesIn<^^KE::Entity, Custom...>(world.entityFactory);
+}
 }

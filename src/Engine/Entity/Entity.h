@@ -8,6 +8,7 @@
 #include <memory>
 #include <string>
 
+///CAREFUL: EntityState is included at the bottom!
 
 //------------------------------------------------------------
 // Entity base class
@@ -64,3 +65,5 @@ class Entity : IReflectedType
     };
 };
 } // namespace KE::Entity
+
+#include "EntityState.h"
