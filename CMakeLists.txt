@@ -51,7 +51,7 @@ FetchContent_MakeAvailable(vk-bootstrap)
 #static lib that ends up inside our shared libs -> needs -fPIC on Linux. No-op on Windows.
 set_target_properties(vk-bootstrap PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-set(SLANG_VERSION "2026.20")
+set(SLANG_VERSION "2026.11")
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     set(SLANG_PLATFORM "windows")
