@@ -1,3 +1,24 @@
 # GCC-only flags from the mingw compile database that clang doesn't understand
 CompileFlags:
   Remove: [-freflection, -fmodules-ts, -fmodule-mapper=*, -fdeps-format=*]
+  # clang can't parse reflection. Without the limit off, it gives up on the whole file after 20 errors.
+  # The stub gives it fake versions of the std::meta names. Path is relative to the build directory.
+  Add: [-ferror-limit=0, -include, ../../.clangd_meta_stub.h]
+Diagnostics:
+  # What clang says about ^^T, [:m:], [[=X{}]] and consteval blocks
+  Suppress:
+    - typename_requires_specqual
+    - blocks_disable
+    - nonfunction_block_type
+    - invalid_consteval_take_address
+    - expected_less_after
+    - expected_qualified_after_typename
+    - expected_expression
+    - expected_member_name_or_semi
+    - implicit_instantiate_member_undefined
+---
+# Mostly reflection: nothing clang reports in here is worth reading
+If:
+  PathMatch: .*/Engine/Entity/Entity(State|Scan|SystemRegistration)\.h
+Diagnostics:
+  Suppress: '*'
