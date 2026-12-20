@@ -1,31 +1,15 @@
 #include "Client.h"
-#include "Engine/Entity/EntityFactory.h"
+#include "ClientTick/ClientTickTask.h"
 #include "Entities/TestDecorationEntity.h"
-#include "Frame/Frame.h"
 
 #include "Base/Time/LoopRateLimiter.h"
 
-#include "../GpuInterface/Types/Swapchain.h"
-
-#include "../GpuInterface/Functions/TransitionBarrier.h"
-
-#include "../GpuInterface/Types/DeviceManager.h"
-
-#include "../GpuInterface/Types/SwapchainOutput.h"
-#include "../GpuInterface/Types/TaskGraph.h"
-#include "../GpuInterface/Types/TaskNodes/StageBarrier.h"
-#include "../GpuInterface/Types/TaskNodes/SubmitAndPresent.h"
 #include "Renderer/Renderer.h"
-#include "../Renderer/Types/TaskNodes/RenderTriangle.h"
-#include "GpuInterface/Types/ResourceSet.h"
-#include "GpuInterface/VkGpuInterface.h"
-#include "Renderer/Types/EntityComponents/StaticMeshComponent.h"
 #include "Time/Clocks.h"
 
-#include "Client/Entities/EntityRegistration.h"
-#include "Base/Util/Interpolator.h"
+#include "Base/Threading/Thread.h"
 
-#include <print>
+#include "Client/Entities/EntityRegistration.h"
 
 VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE;
 
@@ -67,20 +51,7 @@ void Client::Frame()
 
     auto time = KE::GlobalClock::QueryGlobalTime();
 
-    if(lastTickTime.nanos == 0)
-        lastTickTime = time - 100ms;
-
-    
-
-    while(time - lastTickTime  >= 100ms)
-    {
-        auto tickTime = lastTickTime + 100ms;
-        testSys.Execute(tickTime);
-        entityWorld.Capture(tickTime);
-        lastTickTime = tickTime;
-    }
-
-    entityWorld.Present(time - 100ms);
+    entityWorld.Present(time - 110ms);
     renderer.Draw();
 }
 
@@ -94,6 +65,10 @@ void Client::Main()
     VK::TaskGraph taskGraph;
 
     entityWorld.AddEntity<Entity::TestDecorationEntity>();
+
+    std::cout << "This Thread: " << Thread::This().name << std::endl;
+
+    Thread tickThread("ClientTick", std::make_unique<ClientTickTask>(entityWorld, testSys));
 
     while (isRunning)
     {

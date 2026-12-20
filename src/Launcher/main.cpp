@@ -3,18 +3,13 @@
 #include <iostream>
 #include "testclass.h"
 
-#include "Engine/Entity/EntityFactory.h"
+#include "Base/Threading/Thread.h"
 
 #include "Client/Client.h"
 
 int main()
 {
-	//KE::EntityFactory::RegisterEntity<TestEntity>("TestEntity");
-
-	//std::shared_ptr<KE::Entity> testEntityPointer = KE::EntityFactory::Create("TestEntity");
-
-
-	//std::cout << "the name of this class is " << testEntityPointer->GetTypeName() << std::endl;
+	KE::Thread mainThread("Main");
 
 	KE::Client TestClient; 
 	TestClient.Initialise();

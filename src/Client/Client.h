@@ -1,9 +1,7 @@
 #pragma once
-#include <thread>
 #include "GpuInterface/GpuInterface.h"
 #include "GpuInterface/VkGpuInterface.h"
 
-#include "SDL3/SDL.h"
 #include <SDL3/SDL_vulkan.h>
 #include "Time/Duration.h"
 #include "vulkan/vulkan.hpp"
