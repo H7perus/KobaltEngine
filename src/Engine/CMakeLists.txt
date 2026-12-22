@@ -12,4 +12,4 @@ target_include_directories(Engine PRIVATE ${TINYGLTF_INCLUDE_DIRS})
 target_link_libraries(Engine PRIVATE Base)
 
 
-#target_link_libraries(Engine PRIVATE SDL3::SDL3 imgui::imgui)
+target_link_libraries(Engine PUBLIC SDL3::SDL3)
