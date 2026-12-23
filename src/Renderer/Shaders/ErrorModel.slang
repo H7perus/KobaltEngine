@@ -18,10 +18,9 @@ PushConstants pc;
 
 struct VSInput
 {
-    float3 pos : POSITION; // location 0
-    float3 color : COLOR;  // location 1
+    float3 pos : POSITION;  // location 0
+    float3 normal : NORMAL;  // location 1
     float2 uv : TEXCOORD;  // location 2
-    float3 normal : NORMAL;
     int    test : TESTINT;
     float  test2 : TESTFLOAT;
 };
@@ -52,5 +51,5 @@ VSOutput vertMain(VSInput input)
 [shader("fragment")]
 float4 fragMain(VSOutput input) : SV_Target
 {
-    return input.uv.xyxy;
+    return input.normal.xyzz;
 }

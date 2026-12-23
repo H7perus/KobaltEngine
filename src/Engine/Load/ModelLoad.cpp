@@ -17,7 +17,7 @@ std::optional<RenderMesh> LoadGLTFAsRenderMesh(std::string path)
     std::string warn;
 
     bool success = loader.LoadASCIIFromFile(&model, &error, &warn, path);
-    if(!success)
+    if (!success)
     {
         return std::optional<RenderMesh>();
     }
@@ -50,6 +50,41 @@ std::optional<RenderMesh> LoadGLTFAsRenderMesh(std::string path)
                 // POSITION is always VEC3 float in glTF
                 renderPrimitive.pos.push_back(
                     glm::vec3(-positions[i * 3 + 0], positions[i * 3 + 2], positions[i * 3 + 1]));
+            }
+        }
+
+        u32 stride = 0;
+        for (auto [name, size] : {std::pair{"NORMAL", 3u}, std::pair{"TEXCOORD_0", 2u}})
+        {
+            if (!primitive.attributes.count(name))
+                continue;
+            renderPrimitive.attributes.push_back({name, stride, size});
+            stride += size;
+        }
+
+        renderPrimitive.attrib.resize(renderPrimitive.pos.size() * stride);
+
+        for (const auto& [name, offset, size] : renderPrimitive.attributes)
+        {
+            const auto&  accessor   = model.accessors[primitive.attributes.at(name)];
+            const auto&  bufferView = model.bufferViews[accessor.bufferView];
+            const auto&  buffer     = model.buffers[bufferView.buffer];
+            const float* src =
+                reinterpret_cast<const float*>(buffer.data.data() + bufferView.byteOffset + accessor.byteOffset);
+
+            for (size_t i = 0; i < accessor.count; ++i)
+            {
+                const float* in  = src + i * size;
+                float*       out = &renderPrimitive.attrib[i * stride + offset];
+
+                if (name == "NORMAL") // same swizzle as position
+                {
+                    out[0] = -in[0];
+                    out[1] = in[2];
+                    out[2] = in[1];
+                }
+                else
+                    std::copy_n(in, size, out);
             }
         }
 

@@ -7,12 +7,13 @@
 #include "GpuInterface/Types/DeviceManager.h"
 
 #include "Base/Time/Clocks.h"
+#include "Engine/General/Perspective.h"
 #include "GpuInterface/Types/PipelineGraphics.h"
 #include "Renderer/Types/RenderContext.h"
-#include "Engine/General/Perspective.h"
 #include "ShaderCompile/ShaderReflection.h"
 #include "glm/ext/quaternion_geometric.hpp"
 #include "vulkan/vulkan.hpp"
+
 
 
 #include <glm/ext/matrix_transform.hpp>
@@ -45,16 +46,15 @@ KE::VK::RenderTriangle::RenderTriangle()
     std::vector<CompileTimeConstantValue> specConstValues;
 
     specConstValues.push_back({.name = "isRed", .value = 2});
-    
+
 
     auto specialised = slangGraphicsShader.Specialise(compileContext.session, specConstValues);
 
     auto targetCode = slangGraphicsShader.getTargetCode();
 
     int testSize = targetCode->getBufferSize();
-    
-    R::RenderContext::GetInstance().pipelines.push_back(
-        std::make_shared<VK::PipelineGraphics>(0, specialised));
+
+    R::RenderContext::GetInstance().pipelines.push_back(std::make_shared<VK::PipelineGraphics>(0, specialised, true));
 };
 
 
@@ -118,6 +118,26 @@ void KE::VK::RenderTriangle::Execute(vk::CommandBuffer cmd)
     renderingInfo.colorAttachmentCount = 1;
     renderingInfo.pColorAttachments    = &colorAttachment;
 
+    vk::ImageMemoryBarrier2 depthBarrier{};
+    depthBarrier.srcStageMask  = vk::PipelineStageFlagBits2::eLateFragmentTests;
+    depthBarrier.srcAccessMask = vk::AccessFlagBits2::eDepthStencilAttachmentWrite;
+    depthBarrier.dstStageMask =
+        vk::PipelineStageFlagBits2::eEarlyFragmentTests | vk::PipelineStageFlagBits2::eLateFragmentTests;
+    depthBarrier.dstAccessMask =
+        vk::AccessFlagBits2::eDepthStencilAttachmentRead | vk::AccessFlagBits2::eDepthStencilAttachmentWrite;
+    depthBarrier.oldLayout        = vk::ImageLayout::eUndefined; // cleared every frame
+    depthBarrier.newLayout        = vk::ImageLayout::eDepthAttachmentOptimal;
+    depthBarrier.image            = renderContext.depthBuffer.GetVkImage();
+    depthBarrier.subresourceRange = {vk::ImageAspectFlagBits::eDepth, 0, 1, 0, 1};
+    cmd.pipelineBarrier2(vk::DependencyInfo{}.setImageMemoryBarriers(depthBarrier));
+
+    vk::RenderingAttachmentInfo depthAttachment{};
+    depthAttachment.imageView      = renderContext.depthBuffer.GetVkImageView();
+    depthAttachment.imageLayout    = vk::ImageLayout::eDepthAttachmentOptimal;
+    depthAttachment.loadOp         = vk::AttachmentLoadOp::eClear;
+    depthAttachment.storeOp        = vk::AttachmentStoreOp::eDontCare;
+    depthAttachment.clearValue     = vk::ClearDepthStencilValue{0.0f, 0}; // far = 0
+    renderingInfo.pDepthAttachment = &depthAttachment;
 
     cmd.beginRendering(renderingInfo);
 
@@ -147,13 +167,13 @@ void KE::VK::RenderTriangle::Execute(vk::CommandBuffer cmd)
 
 
     bindings[1].binding = 1;
-    bindings[1].stride  = 0;
+    bindings[1].stride  = mesh->stride_;
     bindings[1].divisor = 1;
     // bindings[1] = mesh->binding_;
 
 
     cmd.setVertexInputEXT(bindings, mesh->attributeDescs_);
-    cmd.bindVertexBuffers(0, 1, buffers.data(), offsets.data());
+    cmd.bindVertexBuffers(0, 2, buffers.data(), offsets.data());
 
     cmd.bindIndexBuffer(mesh->indices_.GetVkBuffer(), 0, vk::IndexType::eUint32);
 

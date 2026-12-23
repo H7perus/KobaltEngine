@@ -52,6 +52,7 @@ class RenderContext
     vk::Queue transfer_queue_;
 
     VK::ResourceSet<VK::Texture> HDRFramebuffer;
+    VK::Texture depthBuffer;
 
     const u32 numFramesInFlight = 2;
 
