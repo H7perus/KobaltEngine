@@ -25,20 +25,12 @@ void KE::R::UpdateBuffers::Execute(vk::CommandBuffer cmd)
 
     //TEMPORARY BELOW
 
-    KE::View view;
 
-    view.hFov = 90.f;
-
-    float time = float(GlobalClock::QueryGlobalTime());
-
-    view.origin.x = 0; //sin(time);
-    view.origin.y = -1; //-cos(time);
-    view.origin *= 6;
 
     //view.SetAnglesEuler(ToDeg(time) + 90, 0);
 
     glm::mat4 identity =
-        view.GetProjectionRotationMatrix(0.01);
+        view->GetProjectionRotationMatrix(0.01);
 
 
     //UPDATE TRANSFORMS;
@@ -46,7 +38,7 @@ void KE::R::UpdateBuffers::Execute(vk::CommandBuffer cmd)
     {
         int transformIndex = target.second->gpuTransformIndex;
 
-        renderContext.transforms[transformIndex] = target.first->GetPresented().transform_.GetRelativeTransform(view.origin);
+        renderContext.transforms[transformIndex] = target.first->GetPresented().transform_.GetRelativeTransform(view->origin);
     }
 
     //auto specTransform = glm::mat4x3(glm::mat3(1));

@@ -24,9 +24,9 @@ namespace KE::Entity
             Transform& transform  = ent->GetEntity().transform_;
             transform.position_.z = sin(time * 3);
 
-            glm::mat3 m = glm::mat3_cast(glm::angleAxis(float(sin(time) * 3), glm::vec3(0, 1, 0)));
-            m[1] *= 2.f;
-            transform.localTransform_ = m;
+            // glm::mat3 m = glm::mat3_cast(glm::angleAxis(float(sin(time) * 3), glm::vec3(0, 1, 0)));
+            // m[1] *= 2.f;
+            // transform.localTransform_ = m;
         }
     };
 }

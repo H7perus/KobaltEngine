@@ -5,6 +5,7 @@
 #include "Base/Time/LoopRateLimiter.h"
 
 #include "Renderer/Renderer.h"
+#include "SDL3/SDL_mouse.h"
 #include "Time/Clocks.h"
 
 #include "Base/Threading/Thread.h"
@@ -49,9 +50,36 @@ void Client::Frame()
     std::cout << f32(KE::GlobalClock::QueryGlobalTime()) << std::endl;
     fps_limiter.Sleep();
 
+
     auto time = KE::GlobalClock::QueryGlobalTime();
 
     entityWorld.Present(time - 110ms);
+
+    std::vector<InputSegment> inputs;
+
+    inputHistory.Query(lastTime, time, inputs);
+
+    lastTime = time;
+
+    glm::ivec2 combined(0);
+
+    for(auto& segment : inputs)
+    {
+        combined += segment.mouseDelta;
+    }
+
+    yaw += combined.x * 0.05;
+    pitch += combined.y * 0.05;
+
+    pitch = std::clamp(pitch, -89.f, 89.f);
+
+    view.SetAnglesEuler(yaw, pitch);
+
+    view.origin = -view.forward * 5.f;
+
+    glm::mat4 identity =
+        view.GetProjectionRotationMatrix(0.01);
+    renderer.UpdateView(view);
     renderer.Draw();
 }
 
@@ -67,6 +95,8 @@ void Client::Main()
     entityWorld.AddEntity<Entity::TestDecorationEntity>();
 
     std::cout << "This Thread: " << Thread::This().name << std::endl;
+
+    SDL_SetWindowRelativeMouseMode(window, true);
 
     Thread tickThread("ClientTick", std::make_unique<ClientTickTask>(entityWorld, testSys));
 

@@ -10,6 +10,8 @@
 #include "Engine/Entity/EntityWorld.h"
 #include "Engine/Entity/Systems/TestMotionSystem.h"
 
+#include "Engine/Input/InputHistory.h"
+
 #include "ClientDLL.h"
 
 namespace KE
@@ -30,6 +32,10 @@ class CLIENT_DLL_API Client
     EntityWorld entityWorld;
 
     SDL_Window* window = nullptr;
+    float yaw = 0, pitch = 0;
+    KE::Duration lastTime;
+    KE::View view = KE::View{.hFov = 90.f};
+    InputHistory inputHistory;
 
     KE::R::Renderer renderer;
     KE::Duration lastTickTime;

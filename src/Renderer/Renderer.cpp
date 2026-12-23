@@ -91,7 +91,7 @@ void KE::R::Renderer::Init(SDL_Window*& windowPtr)
     taskGraph_.AddNamedResource("HDRFramebuffer", renderContext.HDRFramebuffer.GetResourceHandle());
 
     taskGraph_.AddTask<VK::StageBarrier>(vk::PipelineStageFlagBits2::eTopOfPipe, vk::PipelineStageFlagBits2::eColorAttachmentOutput);
-    taskGraph_.AddTask<KE::R::UpdateBuffers>();
+    taskGraph_.AddTask<KE::R::UpdateBuffers>(&view);
     taskGraph_.AddTask<VK::RenderTriangle>();
     taskGraph_.AddTask<R::TonemapAndPresent>();
 
@@ -102,6 +102,7 @@ void KE::R::Renderer::Init(SDL_Window*& windowPtr)
 
 void KE::R::Renderer::Draw()
 {
+
     VK::ContextManager::GetSwapchain(0).BeginNextFrame();
 
     vk::CommandBuffer cmd = VK::ContextManager::GetSwapchain(0).GetCurrentCommandBuffer();

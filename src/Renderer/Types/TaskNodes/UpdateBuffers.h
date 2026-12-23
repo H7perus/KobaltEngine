@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Engine/General/View.h"
 #include "GpuInterface/Types/TaskNode.h"
 
 #include "GpuInterface/Types/PipelineGraphics.h"
@@ -13,7 +14,8 @@ namespace KE::R
 class RENDERER_DLL_API UpdateBuffers : public VK::ITaskNode
 {
   public:
-    UpdateBuffers() = default;
+    KE::View* view;
+    UpdateBuffers(KE::View* view) : view(view) {};
     ~UpdateBuffers() = default;
 
 

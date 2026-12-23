@@ -29,6 +29,8 @@ Renderer : public IRenderer
     Renderer(Renderer&&)                 = default;
     Renderer& operator=(Renderer&&)      = default;
 
+    // TEMP:
+    KE::View view;
 
     void AddEntity(Entity::EntityStoreBase& entity, StaticMeshComponent& comp);
 
@@ -36,6 +38,8 @@ Renderer : public IRenderer
 
 
     virtual void Init(SDL_Window*& windowPtr) override;
+
+    void UpdateView(KE::View& view) {this->view = view;}
 
     virtual void Draw() override;
 };
