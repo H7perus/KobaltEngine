@@ -37,7 +37,7 @@ constexpr u32 STANDARD_HIST_LENGTH = 20;
 class ENGINE_DLL_API EntityFactory
 {
   public:
-    template<std::derived_from<KE::Entity::Entity> T, class... Custom>
+    template<std::derived_from<KE::Entity::Entity> T, const auto& Systems>
     void Register()
     {
         static_assert(!std::is_abstract<T>(), "Forgot a KE_REFLECT() or to mark the class as intermediate?");
@@ -57,7 +57,7 @@ class ENGINE_DLL_API EntityFactory
             },
             .addToSystems = [](Entity::EntityStoreBase& e, EntityWorldSystem* const* custom)
             {
-                AddToCustomSystems<T, Custom...>(static_cast<Entity::EntityStore<T>&>(e), custom);
+                AddToAllSystems<T, Systems>(static_cast<Entity::EntityStore<T>&>(e), custom);
             }
         };
 

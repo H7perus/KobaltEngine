@@ -68,14 +68,15 @@ class ENGINE_DLL_API EntityWorld : public IReflectedType
 
 
     std::vector<std::unique_ptr<EntityWorldSystem>> worldSystems;
-    std::vector<EntityWorldSystem*> customSystems;
+    // scanned systems + custom ones.
+    std::vector<EntityWorldSystem*> allSystems;
     std::vector<std::unique_ptr<Entity::EntityStoreBase>>    entities;
 };
 
 template<class... Custom>
 void SetupWorld(EntityWorld& world, Custom&... custom)
 {
-    world.customSystems = { &custom... };
+    world.allSystems = { &custom... };
     RegisterEntitiesIn<^^KE::Entity, Custom...>(world.entityFactory);
     // scheduled systems: scanned and created here as well
 }

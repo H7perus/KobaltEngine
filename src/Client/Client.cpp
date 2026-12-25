@@ -1,11 +1,15 @@
 #include "Client.h"
 #include "ClientTick/ClientTickTask.h"
+#include "Engine/Entity/EntityStore.h"
+#include "Engine/Entity/Systems/TestPlayerSystem.h"
 #include "Entities/TestDecorationEntity.h"
 
 #include "Base/Time/LoopRateLimiter.h"
 
+#include "Entities/TestPlayerEntity.h"
 #include "Renderer/Renderer.h"
 #include "SDL3/SDL_mouse.h"
+#include "SDL3/SDL_scancode.h"
 #include "Time/Clocks.h"
 
 #include "Base/Threading/Thread.h"
@@ -42,7 +46,7 @@ int Client::Initialise()
     }
     
     renderer.Init(window);
-    SetupClientWorld(entityWorld, renderer, testSys);
+    SetupClientWorld(entityWorld, renderer);
     return 0;
 }
 void Client::Frame()
@@ -68,14 +72,23 @@ void Client::Frame()
         combined += segment.mouseDelta;
     }
 
-    yaw += combined.x * 0.05;
-    pitch += combined.y * 0.05;
+    yaw -= combined.x * 0.05;
+    pitch -= combined.y * 0.05;
 
     pitch = std::clamp(pitch, -89.f, 89.f);
 
     view.SetAnglesEuler(yaw, pitch);
 
-    view.origin = -view.forward * 5.f;
+    view.origin = player->GetPresented().transform_.position_;
+
+    const auto& keys = inputs.back().keyboardButtons;
+
+    player->GetEntity().playerComponent.inputState = glm::vec2(
+    float(keys[SDL_SCANCODE_D]) - float(keys[SDL_SCANCODE_A]),
+    float(keys[SDL_SCANCODE_W]) - float(keys[SDL_SCANCODE_S]));
+
+    player->GetEntity().playerComponent.view.forward = view.forward;
+    player->GetEntity().playerComponent.view.up = view.up;
 
     glm::mat4 identity =
         view.GetProjectionRotationMatrix(0.01);
@@ -93,6 +106,11 @@ void Client::Main()
     VK::TaskGraph taskGraph;
 
     entityWorld.AddEntity<Entity::TestDecorationEntity>();
+
+    entityWorld.AddEntity<Entity::TestPlayerEntity>();
+
+    player = static_cast<Entity::EntityStore<Entity::TestPlayerEntity>*>(entityWorld.entities[1].get());
+
 
     std::cout << "This Thread: " << Thread::This().name << std::endl;
 

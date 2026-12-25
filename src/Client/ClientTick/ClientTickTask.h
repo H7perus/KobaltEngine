@@ -5,6 +5,7 @@
 #include "Base/Time/LoopRateLimiter.h"
 #include "Engine/Entity/EntityWorld.h"
 #include "Engine/Entity/Systems/TestMotionSystem.h"
+#include "Client/Entities/TestPlayerEntity.h"
 
 #include <stop_token>
 
@@ -13,7 +14,8 @@ namespace KE
     class ClientTickTask : public IThreadTask
     {
         EntityWorld&              entityWorld;
-    Entity::TestMotionSystem& testSys;
+        Entity::TestPlayerEntity* player;
+        Entity::TestMotionSystem& testSys;
         
         LoopRateLimiter rateLimiter = LoopRateLimiter(10);
 

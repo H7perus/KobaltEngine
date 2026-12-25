@@ -39,7 +39,7 @@ enum class EntityFlags : u8
 {
 };
 
-class Entity : IReflectedType
+class Entity : public IReflectedType
 {
     friend class KE::EntityWorld;
     friend class KE::EntityFactory;

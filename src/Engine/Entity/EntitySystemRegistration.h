@@ -24,13 +24,13 @@ template <class System, class T> void TryAddEntity(System& system, Entity::Entit
 }
 
 
-template<class T, class... Custom>
-void AddToCustomSystems(Entity::EntityStore<T>& entityStore, EntityWorldSystem* const* custom)
+template <class T, const auto& Systems>
+void AddToAllSystems(Entity::EntityStore<T>& entityStore, EntityWorldSystem* const* systems)
 {
-    template for (constexpr std::size_t i : Indices<sizeof...(Custom)>())
+    template for (constexpr std::size_t i : Indices<Systems.size()>())
     {
-        using S = Custom...[i];
-        TryAddEntity(static_cast<S&>(*custom[i]), entityStore);
+        using S = [:Systems[i]:];
+        TryAddEntity(static_cast<S&>(*systems[i]), entityStore);
     }
 }
 

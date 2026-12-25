@@ -28,7 +28,7 @@ KE::Entity::Entity& KE::EntityWorld::AddEntityWithID(u64 entityTypeID, u64 entit
 
     entities.push_back(std::move(store));
 
-    entityFactory.AddToSystems(*(entities.back()), customSystems.data());
+    entityFactory.AddToSystems(*(entities.back()), allSystems.data());
 
     return entities.back()->GetEntity();
 }

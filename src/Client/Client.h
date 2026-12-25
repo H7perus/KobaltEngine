@@ -1,4 +1,6 @@
 #pragma once
+#include "Engine/Entity/EntityStore.h"
+#include "Entities/TestPlayerEntity.h"
 #include "GpuInterface/GpuInterface.h"
 #include "GpuInterface/VkGpuInterface.h"
 
@@ -36,6 +38,8 @@ class CLIENT_DLL_API Client
     KE::Duration lastTime;
     KE::View view = KE::View{.hFov = 90.f};
     InputHistory inputHistory;
+
+    Entity::EntityStore<Entity::TestPlayerEntity>* player = nullptr;
 
     KE::R::Renderer renderer;
     KE::Duration lastTickTime;
