@@ -8,10 +8,6 @@ add_library(Base SHARED
 )
 
 
-set_target_properties(Base PROPERTIES
-    CXX_SCAN_FOR_MODULES ON
-)
-
 # Specify the include directories so that other projects can use this module's headers
 target_include_directories(Base PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

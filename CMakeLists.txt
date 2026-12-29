@@ -7,6 +7,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS 1)
 
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+#we don't use modules, and the scan preprocesses every file once more before compiling it
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 project(KobaltEngine)
 
 #set(CMAKE_FIND_DEBUG_MODE TRUE)

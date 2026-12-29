@@ -9,10 +9,6 @@ add_library(Renderer SHARED
 target_compile_definitions(Renderer PRIVATE RENDERER_DLL_EXPORTS VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1)
 set_target_properties(Renderer PROPERTIES FOLDER Engine)
 
-set_target_properties(Renderer PROPERTIES
-    CXX_SCAN_FOR_MODULES ON
-)
-
 # Specify the include directories so that other projects can use this module's headers
 
 target_link_libraries(Renderer PRIVATE Base)
