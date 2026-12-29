@@ -6,6 +6,9 @@
 #include <functional>
 #include <memory>
 
+#include "EntityState.h"
+
+#include "Base/Util/Interpolator.h"
 #include "BasicTypeAliases.h"
 
 namespace KE
@@ -22,6 +25,19 @@ class IEntityComponent : public IReflectedType
     virtual void Destroy()    = 0;
 };
 
+namespace Entity {
+// Used to store a reference to the presented version of a component when the exacty entity type is unknown.
+// Example: renderer gets told that an entity has a component it cares but about it does not know what
+// It also does not give a shit anyway.
+template <std::derived_from<IEntityComponent> C>
+struct StateMember
+{
+    const C State<Entity>::* member = nullptr;
+
+    const C& Get(const State<Entity>& state) const { return state.*member; }
+};
+}
+
 struct ComponentKey
 {
     u64 componentTypeID;
@@ -37,14 +53,23 @@ ComponentKey GetKey()
     return ComponentKey(T::GetStaticTypeID());
 }
 
-// template <std::derived_from<IEntityComponent> T> constexpr ComponentInfo MakeComponentInfo(u64 id, std::string name)
-// {
-//     return ComponentInfo{
-//         .componentTypeID = id,
-//         .componentTypeName = std::move(name),
-//         .Create = []() { return std::make_shared<T>(); }};
-// }
 
 } // namespace KE
+
+template <std::derived_from<KE::IEntityComponent> T>
+class LinearInterp<T>
+{
+  public:
+    static void Interpolate(T& out, const T& a, const T& b, const float t)
+    {
+        out = b;
+
+        template for (constexpr auto member : KE::Entity::StateMembersOf(^^T))
+        {
+            if constexpr (!IsFlatMember(member))
+                lerp(out.[:member:], a.[:member:], b.[:member:], t);
+        }
+    }
+};
 
 #define KE_ENTITYCOMPONENT(entityComponent) KE_REFLECT(entityComponent)

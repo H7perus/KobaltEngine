@@ -130,6 +130,9 @@ template <> struct State<Entity> : Fields<Entity>
 } // namespace KE::Entity
 
 
+
+
+
 consteval bool IsFlatMember(std::meta::info member)
 {
     if (is_integral_type(dealias(type_of(member))) || is_enum_type(dealias(type_of(member))) || !annotations_of_with_type(member, ^^KE::Entity::Flat).empty())
@@ -154,7 +157,7 @@ class LinearInterp<KE::Entity::State<T>>
         template for (constexpr std::size_t i : Indices<entityMembers.size()>())
         {
             if constexpr (IsFlatMember(entityMembers[i]))
-                out.[:stateMembers[i]:] = a.[:stateMembers[i]:];
+                out.[:stateMembers[i]:] = b.[:stateMembers[i]:];
             else
                 lerp(out.[:stateMembers[i]:], a.[:stateMembers[i]:], b.[:stateMembers[i]:], t);
         }

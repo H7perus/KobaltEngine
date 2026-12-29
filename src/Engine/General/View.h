@@ -4,7 +4,8 @@
 #include "Engine/General/Perspective.h"
 #include "glm/glm.hpp"
 
-
+#include "Base/util/Interpolator.h"
+#include "glm/gtc/quaternion.hpp"
 
 namespace KE
 {
@@ -58,4 +59,29 @@ class View
     }
 };
 
+
 } // namespace KE
+
+
+/// TODO: This is BROKEN for views that should be Euler-constrained! Idk how to solve this. Runtime state?
+template <>
+class LinearInterp<KE::View>
+{
+    public:
+    static void Interpolate(KE::View& out, const KE::View& a, const KE::View& b, const float t)
+    {
+        lerp(out.origin, a.origin, b.origin, t);
+
+        auto rotA = glm::quat_cast(glm::mat3(glm::cross(a.forward, a.up), a.forward, a.up));
+        auto rotB = glm::quat_cast(glm::mat3(glm::cross(b.forward, b.up), b.forward, b.up));
+
+        auto rotOut = glm::mat3_cast(glm::slerp(rotA, rotB, t));
+
+        out.forward = rotOut[1];
+        out.up      = rotOut[2];
+
+        lerp(out.hFov, a.hFov, b.hFov, t);
+        lerp(out.vFov, a.vFov, b.vFov, t);
+        out.isOrthographic = t < 0.5 ? a.isOrthographic : b.isOrthographic;
+    }
+};

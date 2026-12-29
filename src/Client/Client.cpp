@@ -58,10 +58,14 @@ void Client::Frame()
     auto time = KE::GlobalClock::QueryGlobalTime();
 
     entityWorld.Present(time - 110ms);
+    
+    Entity::EntityStoreBase::EntitySampleInfo sampleInfo = player->GetPresentInfo();
+
+    auto& dstState = player->history[sampleInfo.dstIndex].state;
 
     std::vector<InputSegment> inputs;
 
-    inputHistory.Query(lastTime, time, inputs);
+    inputHistory.Query(sampleInfo.dstTime, time, inputs);
 
     lastTime = time;
 
@@ -72,6 +76,12 @@ void Client::Frame()
         combined += segment.mouseDelta;
     }
 
+    auto& forward = dstState.playerComponent.view.forward;
+    auto& up = dstState.playerComponent.view.up;
+
+    yaw = glm::degrees(atan2(forward.y, forward.x));
+    pitch = glm::degrees(asin(forward.z));
+
     yaw -= combined.x * 0.05;
     pitch -= combined.y * 0.05;
 
@@ -80,15 +90,6 @@ void Client::Frame()
     view.SetAnglesEuler(yaw, pitch);
 
     view.origin = player->GetPresented().transform_.position_;
-
-    const auto& keys = inputs.back().keyboardButtons;
-
-    player->GetEntity().playerComponent.inputState = glm::vec2(
-    float(keys[SDL_SCANCODE_D]) - float(keys[SDL_SCANCODE_A]),
-    float(keys[SDL_SCANCODE_W]) - float(keys[SDL_SCANCODE_S]));
-
-    player->GetEntity().playerComponent.view.forward = view.forward;
-    player->GetEntity().playerComponent.view.up = view.up;
 
     glm::mat4 identity =
         view.GetProjectionRotationMatrix(0.01);
@@ -116,7 +117,7 @@ void Client::Main()
 
     SDL_SetWindowRelativeMouseMode(window, true);
 
-    Thread tickThread("ClientTick", std::make_unique<ClientTickTask>(entityWorld, testSys));
+    Thread tickThread("ClientTick", std::make_unique<ClientTickTask>(entityWorld, inputHistory));
 
     while (isRunning)
     {

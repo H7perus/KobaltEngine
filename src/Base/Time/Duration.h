@@ -67,7 +67,7 @@ namespace KE
 		}
 
 		template<std::floating_point T>
-		operator T()
+		operator T() const
 		{
 			return static_cast<T>(static_cast<f64>(nanos) / 1e9);
 		}

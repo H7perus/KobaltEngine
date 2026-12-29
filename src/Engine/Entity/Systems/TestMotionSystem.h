@@ -2,6 +2,7 @@
 
 #include "Engine/Entity/EntityStore.h"
 #include "Engine/Entity/EntityWorldSystem.h"
+#include "Engine/Entity/Globals.h"
 #include "System/System.h"
 
 namespace KE::Entity
@@ -19,7 +20,7 @@ namespace KE::Entity
             ent = &store;
         }
 
-        void Execute(float time)
+        void Execute(const Globals& globals)
         {
             //Transform& transform  = ent->GetEntity().transform_;
             //transform.position_.z = sin(time * 3);

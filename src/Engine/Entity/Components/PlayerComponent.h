@@ -7,7 +7,7 @@
 #include "Engine/General/View.h"
 namespace KE
 {
-class[[= KE::Entity::NotState{}]] PlayerComponent : public IEntityComponent
+class PlayerComponent : public IEntityComponent
 {
     KE_ENTITYCOMPONENT(PlayerComponent)
 
@@ -20,6 +20,6 @@ class[[= KE::Entity::NotState{}]] PlayerComponent : public IEntityComponent
     }
 
     View      view;
-    glm::vec2 inputState;
+    [[=Entity::Flat{}]] glm::vec2 inputState = glm::vec2(0);
 };
 } // namespace KE

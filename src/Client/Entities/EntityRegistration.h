@@ -52,12 +52,12 @@ consteval std::vector<std::meta::info> CollectAllSystems()
     return all;
 }
 
-inline void RunSystems(EntityWorld& world, KE::Duration time)
+inline void RunSystems(EntityWorld& world, const Globals& globals)
 {
     template for (constexpr std::size_t i : Indices<scheduledSystems.size()>())
     {
         using System = [:scheduledSystems[i]:];
-        static_cast<System&>(*world.worldSystems[i]).Execute(time);
+        static_cast<System&>(*world.worldSystems[i]).Execute(globals);
     }
 }
 

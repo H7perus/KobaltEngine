@@ -6,6 +6,7 @@
 #include "Engine/Entity/EntityWorld.h"
 #include "Engine/Entity/Systems/TestMotionSystem.h"
 #include "Client/Entities/TestPlayerEntity.h"
+#include "Engine/Input/InputHistory.h"
 
 #include <stop_token>
 
@@ -15,12 +16,15 @@ namespace KE
     {
         EntityWorld&              entityWorld;
         Entity::TestPlayerEntity* player;
-        Entity::TestMotionSystem& testSys;
         
+        InputHistory& inputHistory;
+
+        Duration lastTime;
+
         LoopRateLimiter rateLimiter = LoopRateLimiter(10);
 
       public:
-        ClientTickTask(EntityWorld& entityWorld, Entity::TestMotionSystem& testSys);
+        ClientTickTask(EntityWorld& entityWorld, InputHistory& inputHistory);
         ~ClientTickTask() override = default;
         void Execute(std::stop_token stop) override;
     };

@@ -5,29 +5,42 @@
 
 #include "Base/Time/Duration.h"
 
+#include <atomic>
 #include <concepts>
 #include <vector>
-#include <atomic>
+
 
 namespace KE::Entity
 {
 
 class EntityStoreBase
 {
+
+
   public:
+    struct EntitySampleInfo
+    {
+        Duration time     = 0;
+        Duration srcTime  = 0;
+        Duration dstTime  = 0;
+        u32      srcIndex = 0;
+        u32      dstIndex = 0;
+    };
+
     virtual ~EntityStoreBase() = default;
 
-    virtual void Capture(Duration time) = 0;
-    virtual State<Entity> Sample(Duration time) const = 0;
-    virtual void Present(Duration time) = 0;
+    virtual void             Capture(Duration time)              = 0;
+    virtual EntitySampleInfo Find(Duration time) const           = 0;
+    virtual State<Entity>    Sample(Duration time) const         = 0;
+    virtual State<Entity>    Sample(EntitySampleInfo info) const = 0;
+    virtual void             Present(Duration time)              = 0;
 
-    virtual Entity& GetEntity() = 0;
-    virtual const State<Entity>& GetPresented() = 0;
+    virtual Entity&              GetEntity()    = 0;
+    virtual const State<Entity>& GetPresented() const = 0;
+    virtual const EntitySampleInfo& GetPresentInfo() const = 0;
 };
 
-
-template <std::derived_from<KE::Entity::Entity> T>
-class EntityStore : public EntityStoreBase
+template <std::derived_from<KE::Entity::Entity> T> class EntityStore : public EntityStoreBase
 {
     struct HistoryEntry
     {
@@ -35,9 +48,11 @@ class EntityStore : public EntityStoreBase
         State<T> state;
     };
 
+
   public:
     T                         entity;
     State<T>                  presentedState;
+    EntitySampleInfo          presentInfo;
     std::vector<HistoryEntry> history;
     std::atomic<u32>          newestEntry = 0;
     u32                       histLength  = 0;
@@ -51,30 +66,37 @@ class EntityStore : public EntityStoreBase
 
     void Capture(KE::Duration time)
     {
-      const u32 next = (newestEntry.load(std::memory_order_relaxed) + 1) % histLength;
-      history[next].time = time;
-      history[next].state.Capture(entity);
-      newestEntry = (newestEntry + 1) % histLength;
+        const u32 next     = (newestEntry.load(std::memory_order_relaxed) + 1) % histLength;
+        history[next].time = time;
+        history[next].state.Capture(entity);
+        newestEntry = (newestEntry + 1) % histLength;
     }
 
-    State<Entity> Sample(Duration time) const override
+    EntitySampleInfo Find(Duration time) const
     {
-        return Sample<Entity>(time);
-    };
+        EntitySampleInfo sampleInfo;
+        u32              newer = newestEntry;
 
-    //Note to self: This syntax is a bit wild: Essentially, we also accept parents of T.
-    template <class E> requires std::derived_from<T, E>
-    State<E> Sample(Duration time) const
-    {
-        u32 newer = newestEntry;
-
-        //TODO: For extrapolation, which protects against stutter from, e.g., long ticks, this would have to change
         if (time >= history[newer].time)
-            return history[newer].state;
+        {
+            sampleInfo.time     = time;
+            sampleInfo.srcTime  = history[(newer + histLength - 1) % histLength].time;
+            sampleInfo.srcIndex = (newer + histLength - 1) % histLength;
 
-        //leaves one entry out, so that Capture has a safe slot to write into.
-        //Purely hypothetically, Capture could be called multiple times while we run on one sample and overwrite.
-        //For obvious reasons, this is extremely unlikely.
+            sampleInfo.dstTime  = history[newer].time;
+            sampleInfo.dstIndex = newer;
+
+            if(!sampleInfo.srcTime)
+            {
+                sampleInfo.srcTime = sampleInfo.dstTime;
+                sampleInfo.srcIndex = sampleInfo.dstIndex;
+            }
+
+            return sampleInfo;
+        }
+        // leaves one entry out, so that Capture has a safe slot to write into.
+        // Purely hypothetically, Capture could be called multiple times while we run on one sample and overwrite.
+        // For obvious reasons, this is extremely unlikely.
         for (u32 i = 1; i < histLength - 1; i++)
         {
             const u32 older = (newer + histLength - 1) % histLength;
@@ -84,23 +106,74 @@ class EntityStore : public EntityStoreBase
 
             if (history[older].time <= time)
             {
-                const float t = float(time - history[older].time) / float(history[newer].time - history[older].time);
-                State<E>    out;
-                lerp<State<E>>(out, history[older].state, history[newer].state, t);
-                return out;
+                sampleInfo.time     = time;
+                sampleInfo.srcTime  = history[older].time;
+                sampleInfo.dstTime  = history[newer].time;
+                sampleInfo.srcIndex = older;
+                sampleInfo.dstIndex = newer;
+                return sampleInfo;
             }
             newer = older;
         }
 
-        return history[newer].state;
+        sampleInfo.time    = time;
+        sampleInfo.srcTime = sampleInfo.dstTime = history[newer].time;
+        sampleInfo.srcIndex = sampleInfo.dstIndex = newer;
+        return sampleInfo;
     }
+
+    State<Entity> Sample(Duration time) const override
+    {
+        return Sample<Entity>(time);
+    };
+
+    State<Entity> Sample(EntitySampleInfo info) const override
+    {
+        return Sample<Entity>(info);
+    };
+
+    // Note to self: This syntax is a bit wild: Essentially, we also accept parents of T.
+    template <class E>
+        requires std::derived_from<T, E>
+    State<E> Sample(Duration time) const
+    {
+        return Sample<E>(Find(time));
+    }
+
+    template <class E>
+        requires std::derived_from<T, E>
+    State<E> Sample(EntitySampleInfo sampleInfo) const
+    {
+        State<E> out;
+        float t = 1; 
+        
+        if(sampleInfo.dstTime != sampleInfo.srcTime)
+        {
+            t = float(sampleInfo.time - sampleInfo.srcTime) / float(sampleInfo.dstTime - sampleInfo.srcTime);
+        }
+        lerp<State<E>>(out, history[sampleInfo.srcIndex].state, history[sampleInfo.dstIndex].state, t);
+        return out;
+    }
+
     /// NOTE: might be more optimal to create a Sample(out&, time), to avoid a pointless copy. Would be premature rn.
     void Present(Duration time) override
     {
-        presentedState = Sample<T>(time);
+        presentInfo = Find(time);
+        presentedState = Sample<T>(presentInfo);
     }
 
-    T& GetEntity() override {return entity;};
-    const State<T>& GetPresented() override {return presentedState;}
+    T& GetEntity() override
+    {
+        return entity;
+    };
+    const State<T>& GetPresented() const override
+    {
+        return presentedState;
+    }
+
+    const EntitySampleInfo& GetPresentInfo() const override
+    {
+        return presentInfo;
+    }
 };
-}
+} // namespace KE::Entity
