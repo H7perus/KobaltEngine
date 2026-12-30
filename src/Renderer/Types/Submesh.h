@@ -2,6 +2,7 @@
 
 #include "Renderer/Types/Material.h"
 #include "GpuInterface/Types/Buffer.h"
+#include "Types/DescriptorHandle.h"
 
 namespace KE::R
 {
@@ -10,16 +11,16 @@ namespace KE::R
 
     struct Submesh
     {
-        //Holds position too for now. Will later only hold normals, tangents, UVs....
-        //Splitting positions
-        
-
+        u32 firstVertex_ = 0;
         VK::Buffer vertexAttributes_;
         VK::Buffer indices_;
         
         std::vector<vk::VertexInputAttributeDescription2EXT> attributeDescs_;
         vk::VertexInputBindingDescription2EXT binding_;
         std::shared_ptr<Material> material;
+
+        u32                                 pipeline_ = 0;
+        std::array<VK::DescriptorHandle, 2> textures_;
         
         u32 count_;
         u32 stride_;

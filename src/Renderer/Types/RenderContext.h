@@ -3,6 +3,7 @@
 #include "Engine/Entity/EntityStore.h"
 #include "GpuInterface/Types/PipelineGraphics.h"
 #include "GpuInterface/Types/Texture.h"
+#include "GpuInterface/Types/Sampler.h"
 
 #include "GpuInterface/Types/ResourceSet.h"
 
@@ -26,6 +27,10 @@ class RenderContext
     u32 currentVertexOffset = 0;
 
     std::map<std::string, std::shared_ptr<Mesh>> meshes_;
+
+    /// TODO: SUPER TEMPORARY HACK
+    VK::Texture orangeGrid, greyGrid, lightmap;
+    VK::Sampler sampler;
 
     std::shared_ptr<Mesh> errorModel;
 

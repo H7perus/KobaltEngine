@@ -21,7 +21,7 @@ namespace KE
 
         Duration lastTime;
 
-        LoopRateLimiter rateLimiter = LoopRateLimiter(10);
+        LoopRateLimiter rateLimiter = LoopRateLimiter(32);
 
       public:
         ClientTickTask(EntityWorld& entityWorld, InputHistory& inputHistory);

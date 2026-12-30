@@ -4,7 +4,7 @@
 #include "Engine/General/Perspective.h"
 #include "glm/glm.hpp"
 
-#include "Base/util/Interpolator.h"
+#include "Base/Util/Interpolator.h"
 #include "glm/gtc/quaternion.hpp"
 
 namespace KE

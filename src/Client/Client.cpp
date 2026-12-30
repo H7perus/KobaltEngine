@@ -57,7 +57,7 @@ void Client::Frame()
 
     auto time = KE::GlobalClock::QueryGlobalTime();
 
-    entityWorld.Present(time - 110ms);
+    entityWorld.Present(time - 35ms);
     
     Entity::EntityStoreBase::EntitySampleInfo sampleInfo = player->GetPresentInfo();
 

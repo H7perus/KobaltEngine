@@ -48,13 +48,14 @@ std::shared_ptr<KE::R::Mesh> KE::R::RenderContext::AddMesh(RenderMesh loadedMesh
         submesh.attributeDescs_.resize(3);
         submesh.attributeDescs_[0].binding = 0;
         submesh.attributeDescs_[0].format  = vk::Format::eR32G32B32Sfloat;
-        submesh.attributeDescs_[0].offset  = AddVerticesToPosBuffer(primitive.pos);
-        //test Normals:
+        submesh.attributeDescs_[0].offset  = 0;
+        submesh.firstVertex_               = AddVerticesToPosBuffer(primitive.pos);
+        // test Normals:
         submesh.attributeDescs_[1].location = 1;
         submesh.attributeDescs_[1].binding  = 1;
         submesh.attributeDescs_[1].format   = vk::Format::eR32G32B32Sfloat;
         submesh.attributeDescs_[1].offset   = 0;
-        //test UVs:
+        // test UVs:
         submesh.attributeDescs_[2].location = 2;
         submesh.attributeDescs_[2].binding  = 1;
         submesh.attributeDescs_[2].format   = vk::Format::eR32G32Sfloat;
@@ -79,6 +80,13 @@ std::shared_ptr<KE::R::Mesh> KE::R::RenderContext::AddMesh(RenderMesh loadedMesh
         submesh.indices_.unmap();
 
         submesh.count_ = primitive.indices.size();
+
+        if (primitive.materialName == "orangebox" || primitive.materialName == "greybox")
+        {
+            VK::Texture& grid = primitive.materialName == "orangebox" ? orangeGrid : greyGrid;
+            submesh.pipeline_ = 1;
+            submesh.textures_ = {VK::DescriptorHandle(grid, sampler), VK::DescriptorHandle(lightmap, sampler)};
+        }
     }
 
     meshes_.try_emplace(meshName, mesh);

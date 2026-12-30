@@ -15,6 +15,8 @@ target_link_libraries(Renderer PRIVATE Base)
 target_link_libraries(Renderer PRIVATE GpuInterface)
 target_link_libraries(Renderer PRIVATE Engine)
 
+find_package(tinyexr CONFIG REQUIRED)
+target_link_libraries(Renderer PRIVATE unofficial::tinyexr::tinyexr)
 target_link_libraries(Renderer PUBLIC Vulkan::Vulkan vk-bootstrap::vk-bootstrap slang::slang)
 
 target_include_directories(Renderer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)

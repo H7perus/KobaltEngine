@@ -12,7 +12,7 @@ class TestDecorationEntity : public Entity
   public:
     TestDecorationEntity()
     {
-        mesh.meshPath = "../../../../../Engine/assets/error.gltf";
+        mesh.meshPath = "../../../../../assets/testscenes/greyboxYup.gltf";
     }
 
     R::StaticMeshComponent mesh;

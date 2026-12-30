@@ -4,6 +4,7 @@
 #include "Renderer/Types/RenderContext.h"
 #include "Renderer/Types/TaskNodes/RenderTriangle.h"
 #include "Renderer/Types/TaskNodes/TonemapAndPresent.h"
+#include "Types/LoadTexture.h"
 #include "Types/TaskNodes/UpdateBuffers.h"
 VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE;
 // #include "Types/TaskNodes/OpaquePass.h"
@@ -84,7 +85,11 @@ void KE::R::Renderer::Init(SDL_Window*& windowPtr)
     renderContext.graphics_queue_ = device.GetGraphicsQueue();
     renderContext.compute_queue_  = device.GetComputeQueue();
 
-    
+    const std::string scenes = "../../../../../assets/testscenes/";
+    renderContext.sampler    = VK::Sampler(0, true);
+    renderContext.orangeGrid = LoadTexture(scenes + "orange1m.png");
+    renderContext.greyGrid   = LoadTexture(scenes + "bluegrey1m.png");
+    renderContext.lightmap   = LoadTexture(scenes + "lightmap.exr");
 
 
     taskGraph_.AddNamedResource("SwapchainOutput", VK::ContextManager::GetSwapchain(0).GetSwapchainOutputHandle());

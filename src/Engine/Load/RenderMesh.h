@@ -23,6 +23,7 @@ struct RenderPrimitive
     std::vector<float>                             attrib;
     std::vector<std::tuple<std::string, u32, u32>> attributes;
     std::vector<u32>                               indices;
+    std::string                                    materialName;
 };
 
 struct RenderMesh

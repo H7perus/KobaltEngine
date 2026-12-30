@@ -11,9 +11,9 @@
 #include "GpuInterface/Types/PipelineGraphics.h"
 #include "Renderer/Types/RenderContext.h"
 #include "ShaderCompile/ShaderReflection.h"
+#include "Types/DescriptorHandle.h"
 #include "glm/ext/quaternion_geometric.hpp"
 #include "vulkan/vulkan.hpp"
-
 
 
 #include <glm/ext/matrix_transform.hpp>
@@ -54,7 +54,14 @@ KE::VK::RenderTriangle::RenderTriangle()
 
     int testSize = targetCode->getBufferSize();
 
-    R::RenderContext::GetInstance().pipelines.push_back(std::make_shared<VK::PipelineGraphics>(0, specialised, true));
+    auto& pipelines = R::RenderContext::GetInstance().pipelines;
+    pipelines.push_back(std::make_shared<PipelineGraphics>(0, specialised, true, vk::Format::eR16G16B16A16Sfloat));
+
+    SlangCompileContext levelContext;
+    SlangCompiledUnit   levelShader =
+        levelContext.CompileShaderPath("../../../../../Engine/src/Renderer/Shaders/TestLevel.slang");
+    auto levelSpecialised = levelShader.Specialise();
+    pipelines.push_back(std::make_shared<PipelineGraphics>(0, levelSpecialised, true, vk::Format::eR16G16B16A16Sfloat));
 };
 
 
@@ -79,7 +86,7 @@ void KE::VK::RenderTriangle::Execute(vk::CommandBuffer cmd)
 
     auto& renderContext = R::RenderContext::GetInstance();
 
-    mesh = &renderContext.meshes_["../../../../../Engine/assets/error.gltf"]->submeshes_[0];
+    mesh = &renderContext.meshes_["../../../../../assets/testscenes/greyboxYup.gltf"]->submeshes_[0];
 
     SwapchainOutput& swapchainOutput = writes_["SwapchainOutput"].GetResourceRef<SwapchainOutput>();
 
@@ -154,35 +161,48 @@ void KE::VK::RenderTriangle::Execute(vk::CommandBuffer cmd)
     vk::Rect2D scissor{{0, 0}, swapchainOutput.GetExtent()};
     cmd.setScissor(0, scissor);
 
-    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, renderContext.pipelines[0]->GetPipeline());
-    std::array<vk::DeviceSize, 2> offsets = {0, 0};
-
-    std::array<vk::Buffer, 2> buffers = {posBuffer.GetVkBuffer(), mesh->vertexAttributes_.GetVkBuffer()};
-
-    std::array<vk::VertexInputBindingDescription2EXT, 2> bindings;
-
-    bindings[0].binding = 0;
-    bindings[0].stride  = 12;
-    bindings[0].divisor = 1;
-
-
-    bindings[1].binding = 1;
-    bindings[1].stride  = mesh->stride_;
-    bindings[1].divisor = 1;
-    // bindings[1] = mesh->binding_;
-
-
-    cmd.setVertexInputEXT(bindings, mesh->attributeDescs_);
-    cmd.bindVertexBuffers(0, 2, buffers.data(), offsets.data());
-
-    cmd.bindIndexBuffer(mesh->indices_.GetVkBuffer(), 0, vk::IndexType::eUint32);
-
     cmd.bindResourceHeapEXT(ContextManager::GetDevice(0).GetResourceHeapBindInfoPtr());
     cmd.bindSamplerHeapEXT(ContextManager::GetDevice(0).GetSamplerHeapBindInfoPtr());
 
-    // cmd.draw(3, 1, 0, 0);
+    std::array<vk::VertexInputBindingDescription2EXT, 2> bindings;
+    bindings[0].binding = 0;
+    bindings[0].stride  = 12;
+    bindings[0].divisor = 1;
+    bindings[1].binding = 1;
+    bindings[1].divisor = 1;
 
-    cmd.drawIndexed(mesh->count_, 1, 0, 0, 0);
+    for (auto& [store, component] : renderContext.staticOpaqueRenderables)
+    {
+        vk::HostAddressRangeConstEXT range;
+        range.address = &component->gpuTransformIndex;
+        range.size    = sizeof(component->gpuTransformIndex);
+
+        vk::PushDataInfoEXT pushInfo;
+        pushInfo.offset = sizeof(DescriptorHandle);
+        pushInfo.data   = range;
+        cmd.pushDataEXT(pushInfo);
+
+        for (auto& submesh : component->mesh->submeshes_)
+        {
+            std::array<vk::Buffer, 2>     buffers = {posBuffer.GetVkBuffer(), submesh.vertexAttributes_.GetVkBuffer()};
+            std::array<vk::DeviceSize, 2> offsets = {submesh.firstVertex_ * sizeof(glm::vec3), 0};
+
+            bindings[1].stride = submesh.stride_;
+            cmd.setVertexInputEXT(bindings, submesh.attributeDescs_);
+            cmd.bindVertexBuffers(0, 2, buffers.data(), offsets.data());
+            cmd.bindIndexBuffer(submesh.indices_.GetVkBuffer(), 0, vk::IndexType::eUint32);
+
+            cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
+                             renderContext.pipelines[submesh.pipeline_]->GetPipeline());
+
+            vk::PushDataInfoEXT texturePush;
+            texturePush.offset       = 16;
+            texturePush.data.address = submesh.textures_.data();
+            texturePush.data.size    = sizeof(submesh.textures_);
+            cmd.pushDataEXT(texturePush);
+            cmd.drawIndexed(submesh.count_, 1, 0, 0, 0);
+        }
+    }
 
     cmd.endRendering();
 

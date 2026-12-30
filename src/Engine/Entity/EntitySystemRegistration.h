@@ -42,6 +42,8 @@ template <class System, class T> void TryAddEntity(System& system, Entity::Entit
 }
 
 
+
+/// TODO: This needs reworking once we want to check for combos of components.
 template <class T, const auto& Systems>
 void AddToAllSystems(Entity::EntityStore<T>& entityStore, EntityWorldSystem* const* systems)
 {
