@@ -80,7 +80,7 @@ void KE::R::Renderer::Init(SDL_Window*& windowPtr)
 
     renderContext.window = &windowPtr;
 
-    VK::ContextManager::AddSwapchain(0, surface, 800, 600, renderContext.numFramesInFlight);
+    VK::ContextManager::AddSwapchain(0, surface, 1600, 900, renderContext.numFramesInFlight);
 
     renderContext.graphics_queue_ = device.GetGraphicsQueue();
     renderContext.compute_queue_  = device.GetComputeQueue();

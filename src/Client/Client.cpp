@@ -2,6 +2,7 @@
 #include "ClientTick/ClientTickTask.h"
 #include "Engine/Entity/EntityStore.h"
 #include "Engine/Entity/Systems/TestPlayerSystem.h"
+#include "Engine/Load/ModelLoad.h"
 #include "Entities/TestDecorationEntity.h"
 
 #include "Base/Time/LoopRateLimiter.h"
@@ -33,8 +34,8 @@ int Client::Initialise()
     }
 
     window = SDL_CreateWindow("My SDL Window",  // Window title
-                              800,              // Width
-                              600,              // Height
+                              1600,             // Width
+                              900,              // Height
                               SDL_WINDOW_VULKAN // Flags
     );
 
@@ -47,6 +48,11 @@ int Client::Initialise()
     
     renderer.Init(window);
     SetupClientWorld(entityWorld, renderer);
+
+    //Yes, we are loading it twice rn. Again, just testing. This will all be easier, once we have a format.
+    if (auto map = LoadGLTFAsRenderMesh("../../../../../assets/testscenes/greyboxYup.gltf"))
+        entityWorld.collision = std::make_shared<const TraceMesh>(BuildTraceMesh(*map));
+
     return 0;
 }
 void Client::Frame()
@@ -89,7 +95,7 @@ void Client::Frame()
 
     view.SetAnglesEuler(yaw, pitch);
 
-    view.origin = player->GetPresented().transform_.position_;
+    view.origin = player->GetPresented().transform_.position_ + glm::dvec3(0, 0, 64 * 0.025);
 
     glm::mat4 identity =
         view.GetProjectionRotationMatrix(0.01);
@@ -112,6 +118,8 @@ void Client::Main()
 
     player = static_cast<Entity::EntityStore<Entity::TestPlayerEntity>*>(entityWorld.entities[1].get());
 
+
+    player->GetEntity().transform_.position_.z = 1.5;
 
     std::cout << "This Thread: " << Thread::This().name << std::endl;
 

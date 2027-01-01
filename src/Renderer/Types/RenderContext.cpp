@@ -11,11 +11,11 @@ KE::R::RenderContext::RenderContext()
                                  vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent);
 
     HDRFramebuffer =
-        VK::ResourceSet<VK::Texture>({}, 0, 800, 600, vk::Format::eR16G16B16A16Sfloat,
+        VK::ResourceSet<VK::Texture>({}, 0, 1600, 900,vk::Format::eR16G16B16A16Sfloat,
                                      vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled,
                                      vk::MemoryPropertyFlagBits::eDeviceLocal, true);
     
-    depthBuffer = VK::Texture(0, 800, 600, vk::Format::eD32Sfloat, vk::ImageUsageFlagBits::eDepthStencilAttachment, vk::MemoryPropertyFlagBits::eDeviceLocal, false);
+    depthBuffer = VK::Texture(0, 1600, 900,vk::Format::eD32Sfloat, vk::ImageUsageFlagBits::eDepthStencilAttachment, vk::MemoryPropertyFlagBits::eDeviceLocal, false);
     
 
     transformBuffers = VK::ResourceSet<VK::Buffer>(

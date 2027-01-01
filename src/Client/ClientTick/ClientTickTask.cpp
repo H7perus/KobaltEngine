@@ -32,6 +32,7 @@ void ClientTickTask::Execute(std::stop_token stop)
     Globals globals;
     globals.endTime = GlobalClock::QueryGlobalTime();
     globals.dt      = globals.endTime - lastTime;
+    globals.collision = entityWorld.collision.get();
     inputHistory.Query(lastTime, globals.endTime, globals.inputs);
     lastTime = globals.endTime;
 

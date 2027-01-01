@@ -36,7 +36,7 @@ class CLIENT_DLL_API Client
     SDL_Window* window = nullptr;
     float yaw = 0, pitch = 0;
     KE::Duration lastTime;
-    KE::View view = KE::View{.hFov = 90.f};
+    KE::View view;
     InputHistory inputHistory;
 
     Entity::EntityStore<Entity::TestPlayerEntity>* player = nullptr;

@@ -20,6 +20,9 @@ class PlayerComponent : public IEntityComponent
     }
 
     View      view;
+    glm::vec3 velocity = glm::vec3(0);
     [[=Entity::Flat{}]] glm::vec2 inputState = glm::vec2(0);
+    bool      noclip = false;
+    float timeToStep = 0.0f;
 };
 } // namespace KE

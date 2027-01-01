@@ -4,6 +4,7 @@
 #include "Engine/Entity/EntityComponent.h"
 #include "Engine/Entity/EntityFactory.h"
 #include "Engine/Entity/EntityWorldSystem.h"
+#include "Engine/Trace/TraceScene.h"
 #include "EngineDLL.h"
 #include "EntityStore.h"
 #include "Util/FNV1a.h"
@@ -25,6 +26,9 @@ class ENGINE_DLL_API EntityWorld : public IReflectedType
     
   public:
     KE::EntityFactory entityFactory;
+
+    ///TEMPORARY:
+    std::shared_ptr<const TraceMesh> collision;
 
     EntityWorld();
     ~EntityWorld() = default;
